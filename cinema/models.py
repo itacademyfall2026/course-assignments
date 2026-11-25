@@ -18,7 +18,7 @@ mapper_registry = registry()
 class Movie:
     __tablename__ = "movies"
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True, init=False)
     title: Mapped[str]
     poster: Mapped[str]
     tag: Mapped[str | None] # то же самое, что и mapped_column(nullable=True)
@@ -34,6 +34,7 @@ class Movie:
         back_populates="movie",
         cascade="all, delete-orphan",
         repr=False,
+        default_factory=list,
     )
     age_rating: Mapped[str] = mapped_column(default="0+")
     format: Mapped[str] = mapped_column(String(2), default="2D")
@@ -43,7 +44,7 @@ class Movie:
 class Hall:
     __tablename__ = "halls"
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True, init=False)
     name: Mapped[str]
     description: Mapped[str] = mapped_column(Text)
     image: Mapped[str]
@@ -51,11 +52,13 @@ class Hall:
         back_populates="hall",
         cascade="all, delete-orphan",
         repr=False,
+        default_factory=list,
     )
     screenings: Mapped[list["Screening"]] = relationship(
         back_populates="hall",
         cascade="all, delete-orphan",
         repr=False,
+        default_factory=list,
     )
 
 
@@ -63,15 +66,16 @@ class Hall:
 class Seat:
     __tablename__ = "seats"
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True, init=False)
     row: Mapped[int]
     number: Mapped[int]
     hall_id: Mapped[int] = mapped_column(ForeignKey("halls.id", ondelete="CASCADE"))
-    hall: Mapped[Hall] = relationship(back_populates="seats")
+    hall: Mapped[Hall] = relationship(back_populates="seats", repr=False)
     tickets: Mapped[list["Ticket"]] = relationship(
         back_populates="seat",
         cascade="all, delete-orphan",
         repr=False,
+        default_factory=list,
     )
 
 
@@ -79,7 +83,7 @@ class Seat:
 class Screening:
     __tablename__ = "screenings"
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True, init=False)
     movie_id: Mapped[int] = mapped_column(ForeignKey("movies.id", ondelete="CASCADE"))
     movie: Mapped[Movie] = relationship(back_populates="screenings", repr=False)
     hall_id: Mapped[int] = mapped_column(ForeignKey("halls.id", ondelete="CASCADE"))
@@ -89,13 +93,14 @@ class Screening:
         back_populates="screening",
         cascade="all, delete-orphan",
         repr=False,
+        default_factory=list,
     )
 
 @mapper_registry.mapped_as_dataclass
 class Ticket:
     __tablename__ = "tickets"
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True, init=False)
     screening_id: Mapped[int] = mapped_column(ForeignKey("screenings.id", ondelete="CASCADE"))
     screening: Mapped[Screening] = relationship(back_populates="tickets", repr=False)
     seat_id: Mapped[int] = mapped_column(ForeignKey("seats.id", ondelete="CASCADE"))
