@@ -108,29 +108,9 @@ class CinemaRepository:
         return self.session.scalars(statement).all()
 
     def book_ticket(self, screening_id: int, seat_id: int) -> Ticket:
-        """Create a booking; the caller is responsible for committing the transaction."""
-        screening = self.get_screening(screening_id)
-        if screening is None:
-            raise ValueError("Сеанс не найден")
-
-        seat = self.get_seat(seat_id)
-        if seat is None:
-            raise ValueError("Место не найдено")
-        if seat.hall_id != screening.hall_id:
-            raise ValueError("Место не принадлежит залу сеанса")
-
-        statement = select(Ticket).where(
-            Ticket.screening_id == screening_id,
-            Ticket.seat_id == seat_id,
-        )
-        if self.session.scalar(statement) is not None:
-            raise ValueError("Место уже забронировано на этот сеанс")
-
         ticket = Ticket(
             screening_id=screening_id,
-            screening=screening,
             seat_id=seat_id,
-            seat=seat,
         )
         self.session.add(ticket)
         self.session.commit()
